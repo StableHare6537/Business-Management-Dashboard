@@ -1,192 +1,380 @@
+"""Business Management Dashboard - Final Delivery.
+
+Record business periods, save them in a text file, analyze results,
+and generate a PDF report with Matplotlib.
+"""
+
+import os
+
+
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "business_history.txt")
+REPORT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "financial_report.pdf")
+
+
 def profit_margin(profit, sales):
-    """What the function profit_margin do is that is takes the values from profit and sales
-       and it divides profit between sales and multiply for 100."""
+    """Return profit as a percentage of sales; avoid division by zero."""
     if sales == 0:
         return 0
     return profit / sales * 100
 
 
-def average_sales_per_order(Sales, number_of_orders):
-    """ DEF average_sales_per_order do is that takes the value from sales and the number of orders and it says,
-if the number of orders  is equal to 0 return 0, if not divide sales between the number of orders."""
+def average_sales_per_order(sales, number_of_orders):
+    """Return average sale value, or zero when there are no orders."""
     if number_of_orders == 0:
         return 0
-    return Sales / number_of_orders
+    return sales / number_of_orders
 
 
-def financial_status(Sales, Expenses):
-    """DEF financial_status do is that if the expenses are greater than the sales,
-return financial warning because this is not positive for the bussiness.
-Meanwhile, if the sales are greater than the expenses, return financial situtation OK."""
-    if Expenses > Sales:
+def financial_status(sales, expenses):
+    """Return a warning when a period spends more than it earns."""
+    if expenses > sales:
         return "Financial warning"
     return "Financial situation OK"
 
 
 def operational_status(pending_tasks, operational_problems):
-    """I added a new function called operatinal_status which use a conditional that says if operational_problems is greater
-       than 0 return "operational problems detected".
-       Also we do the same for tasks and if there is no operational problem or pending task return all OK."""
+    """Report operational problems before pending tasks."""
     if operational_problems > 0:
         return "Operational problems detected"
-    elif pending_tasks > 0:
+    if pending_tasks > 0:
         return "Pending tasks detected"
-    else:
-        return "Operations OK"
+    return "Operations OK"
 
 
 def read_number(message):
-    """Ask for a no negative whole number and try again if it is invalid."""
+    """Read a non-negative whole number from the keyboard."""
     while True:
         try:
-            number = int(input(message))
-            if number >= 0:
-                return number
+            value = int(input(message))
+            if value >= 0:
+                return value
             print("Please enter a number greater than or equal to 0.")
         except ValueError:
             print("Please enter a valid whole number.")
 
 
 def save_data(period_names, history, filename):
-    """Save every period and its five values in a text file."""
+    """Write all periods and rows to the same text format as Delivery 4."""
     with open(filename, "w", encoding="utf-8") as file:
         for i in range(len(history)):
             row = history[i]
-            line = (period_names[i] + "|" + str(row[0]) + "|" +
-                    str(row[1]) + "|" + str(row[2]) + "|" +
-                    str(row[3]) + "|" + str(row[4]) + "\n")
-            file.write(line)
+            values = [period_names[i]]
+            for number in row:
+                values.append(str(number))
+            file.write("|".join(values) + "\n")
 
 
 def load_data(filename):
-    """Read saved periods and rebuild the history matrix."""
+    """Load existing periods and their numeric values from a text file."""
     period_names = []
     history = []
     try:
         with open(filename, "r", encoding="utf-8") as file:
             for line in file:
                 data = line.strip().split("|")
-                if len(data) == 6:
-                    try:
-                        row = []
-                        for value in data[1:]:
-                            number = int(value)
-                            if number < 0:
-                                raise ValueError
-                            row.append(number)
-                        period_names.append(data[0])
-                        history.append(row)
-                    except ValueError:
-                        print("Skipped a line with invalid numbers.")
-                elif line.strip():
-                    print("Skipped a line with an incorrect format.")
+                if len(data) != 6 or not data[0].strip():
+                    if line.strip():
+                        print("Skipped a line with an incorrect format.")
+                    continue
+                try:
+                    row = [int(value) for value in data[1:]]
+                    if any(number < 0 for number in row):
+                        raise ValueError
+                except ValueError:
+                    print("Skipped a line with invalid numbers.")
+                    continue
+                period_names.append(data[0])
+                history.append(row)
     except FileNotFoundError:
         print("No saved file found. Starting a new history.")
     return period_names, history
 
 
 def show_history(period_names, history):
-    """This function shows the information of all the periods saved in the matrix."""
-    print("\nBUSINESS HISTORY")
-    if len(history) == 0:
+    """Display each stored period and its financial and operational status."""
+    if not history:
         print("No periods saved yet.")
         return
-
+    print("\n===== BUSINESS HISTORY =====")
     for i in range(len(history)):
-        row = history[i]
-        profit = row[0] - row[1]
+        sales, expenses, orders, tasks, problems = history[i]
+        profit = sales - expenses
         print("\nPeriod:", period_names[i])
-        print("Sales:", row[0])
-        print("Expenses:", row[1])
-        print("Orders:", row[2])
-        print("Pending tasks:", row[3])
-        print("Operational problems:", row[4])
+        print("Sales:", sales)
+        print("Expenses:", expenses)
+        print("Orders:", orders)
+        print("Pending tasks:", tasks)
+        print("Operational problems:", problems)
         print("Profit:", profit)
-        print("Profit margin:", round(profit_margin(profit, row[0]), 2), "%")
-        print(financial_status(row[0], row[1]))
-        print(operational_status(row[3], row[4]))
+        print("Profit margin:", round(profit_margin(profit, sales), 2), "%")
+        print(financial_status(sales, expenses))
+        print(operational_status(tasks, problems))
 
 
-def analyze_history(period_names, history):
-    """Analyze the matrix to compare results from different periods."""
-    if len(history) == 0:
-        print("No information to analyze.")
-        return
+def calculate_summary(period_names, history):
+    """Analyze the 2D matrix and return metrics for screen and PDF reports."""
+    if not history:
+        return None
 
     total_sales = 0
     total_expenses = 0
     total_orders = 0
-    total_pending_tasks = 0
+    total_tasks = 0
     total_problems = 0
-    best_profit = None
-    best_index = 0
+    profits = []
     loss_periods = []
 
     for i in range(len(history)):
-        row = history[i]
-        total_sales += row[0]
-        total_expenses += row[1]
-        total_orders += row[2]
-        total_pending_tasks += row[3]
-        total_problems += row[4]
-        profit = row[0] - row[1]
-
-        if best_profit is None or profit > best_profit:
-            best_profit = profit
-            best_index = i
+        sales, expenses, orders, tasks, problems = history[i]
+        total_sales += sales
+        total_expenses += expenses
+        total_orders += orders
+        total_tasks += tasks
+        total_problems += problems
+        profit = sales - expenses
+        profits.append(profit)
         if profit < 0:
             loss_periods.append(period_names[i])
 
+    highest_profit = max(profits)
+    lowest_profit = min(profits)
+    best_index = profits.index(highest_profit)
+    worst_index = profits.index(lowest_profit)
     total_profit = total_sales - total_expenses
-    print("\nBUSINESS FINANCIAL SUMMARY")
-    print("Periods analyzed:", len(history))
-    print("Total sales:", total_sales)
-    print("Total expenses:", total_expenses)
-    print("Total profit:", total_profit)
-    print("Average sales per period:", round(total_sales / len(history), 2))
-    print("Average sales per order:", round(average_sales_per_order(total_sales, total_orders), 2))
-    print("Overall profit margin:", round(profit_margin(total_profit, total_sales), 2), "%")
-    print("Total pending tasks:", total_pending_tasks)
-    print("Total operational problems:", total_problems)
-    print("Best period:", period_names[best_index], "with profit:", best_profit)
-    print("Periods with losses:", loss_periods if loss_periods else "None")
+
+    return {
+        "periods": len(history),
+        "sales": total_sales,
+        "expenses": total_expenses,
+        "orders": total_orders,
+        "profit": total_profit,
+        "margin": profit_margin(total_profit, total_sales),
+        "average_sales": total_sales / len(history),
+        "average_order": average_sales_per_order(total_sales, total_orders),
+        "tasks": total_tasks,
+        "problems": total_problems,
+        "profits": profits,
+        "best_period": period_names[best_index],
+        "best_profit": highest_profit,
+        "worst_period": period_names[worst_index],
+        "worst_profit": lowest_profit,
+        "loss_periods": loss_periods,
+    }
+
+
+def analyze_history(period_names, history):
+    """Print summary indicators calculated from multiple periods."""
+    summary = calculate_summary(period_names, history)
+    if summary is None:
+        print("No information to analyze.")
+        return
+    print("\n===== BUSINESS FINANCIAL SUMMARY =====")
+    print("Periods analyzed:", summary["periods"])
+    print("Total sales:", summary["sales"])
+    print("Total expenses:", summary["expenses"])
+    print("Total profit:", summary["profit"])
+    print("Average sales per period:", round(summary["average_sales"], 2))
+    print("Average sales per order:", round(summary["average_order"], 2))
+    print("Overall profit margin:", round(summary["margin"], 2), "%")
+    print("Total pending tasks:", summary["tasks"])
+    print("Total operational problems:", summary["problems"])
+    print("Best period:", summary["best_period"],
+          "with profit:", summary["best_profit"])
+    print("Worst period:", summary["worst_period"],
+          "with profit:", summary["worst_profit"])
+    print("Periods with losses:", summary["loss_periods"] or "None")
+
+
+def register_period(period_names, history, filename):
+    """Register a new period or update an existing one with confirmation."""
+    while True:
+        period = input("Period name (example: January 2027): ").strip().title()
+        if period and "|" not in period and "\n" not in period:
+            break
+        print("Enter a valid period name without the | symbol.")
+
+    existing = [i for i, name in enumerate(period_names)
+                if name.casefold() == period.casefold()]
+    if existing:
+        print("This period is already saved.")
+        decision = input("Update its information? (yes/no): ").strip().lower()
+        if decision != "yes":
+            print("No changes were made.")
+            return
+        # Older Delivery 4 data can already contain repeated names.
+        # Only update the first matching record; do not silently delete data.
+        if len(existing) > 1:
+            print("Note: older history contains duplicate period names.")
+            print("The first matching record will be updated.")
+
+    sales = read_number("Sales: ")
+    expenses = read_number("Expenses: ")
+    orders = read_number("Number of orders: ")
+    tasks = read_number("Pending tasks: ")
+    problems = read_number("Operational problems: ")
+    row = [sales, expenses, orders, tasks, problems]
+
+    if existing:
+        history[existing[0]] = row
+    else:
+        period_names.append(period)
+        history.append(row)
+    save_data(period_names, history, filename)
+    print("Period saved successfully.")
+    print("Profit:", sales - expenses)
+    print(financial_status(sales, expenses))
+    print(operational_status(tasks, problems))
+
+
+def generate_report(period_names, history, filename):
+    """Create a two-page PDF financial report with Matplotlib charts."""
+    summary = calculate_summary(period_names, history)
+    if summary is None:
+        print("Add at least one period before generating a report.")
+        return False
+
+    try:
+        import matplotlib.pyplot as plt
+        from matplotlib.backends.backend_pdf import PdfPages
+    except ImportError:
+        print(
+            "Matplotlib is not installed. "
+            "Run: python -m pip install matplotlib"
+        )
+        return False
+
+    sales = [row[0] for row in history]
+    expenses = [row[1] for row in history]
+    tasks = [row[3] for row in history]
+    problems = [row[4] for row in history]
+    positions = list(range(len(period_names)))
+    axis_labels = [name if len(name) <= 16 else name[:13] + "..."
+                   for name in period_names]
+
+    try:
+        with PdfPages(filename) as pdf:
+            # Page 1: financial summary and comparisons.
+            fig, axes = plt.subplots(2, 1, figsize=(11.7, 8.3))
+            fig.suptitle("BUSINESS MANAGEMENT DASHBOARD\nFinancial Report",
+                         fontsize=18, fontweight="bold", y=0.97)
+            summary_text = (
+                f"Periods: {summary['periods']}     "
+                f"Sales: MXN {summary['sales']:,.2f}     "
+                f"Expenses: MXN {summary['expenses']:,.2f}\n"
+                f"Profit: MXN {summary['profit']:,.2f}     "
+                f"Margin: {summary['margin']:.2f}%     "
+                f"Average order: MXN {summary['average_order']:,.2f}\n"
+                f"Best period: {summary['best_period']}     "
+                f"Loss periods: {', '.join(summary['loss_periods']) or 'None'}"
+            )
+            fig.text(0.09, 0.845, summary_text, fontsize=10, va="top",
+                     linespacing=1.6)
+
+            width = 0.38
+            axes[0].bar([x - width / 2 for x in positions], sales,
+                        width, label="Sales")
+            axes[0].bar([x + width / 2 for x in positions], expenses,
+                        width, label="Expenses")
+            axes[0].set_title("Sales vs. Expenses by Period")
+            axes[0].set_ylabel("Amount (MXN)")
+            axes[0].set_xticks(positions, axis_labels, rotation=20, ha="right")
+            axes[0].legend()
+            axes[0].grid(axis="y", alpha=0.25)
+            axes[0].set_axisbelow(True)
+
+            axes[1].plot(
+                positions, summary["profits"], marker="o", linewidth=2
+            )
+            axes[1].axhline(0, linewidth=1, color="gray")
+            axes[1].set_title("Profit Trend")
+            axes[1].set_ylabel("Profit (MXN)")
+            axes[1].set_xticks(positions, axis_labels, rotation=20, ha="right")
+            axes[1].grid(axis="y", alpha=0.25)
+            fig.subplots_adjust(top=0.74, bottom=0.10, hspace=0.55,
+                                left=0.09, right=0.95)
+            pdf.savefig(fig)
+            plt.close(fig)
+
+            # Page 2: operations and a per-period numeric table.
+            fig, axes = plt.subplots(2, 1, figsize=(11.7, 8.3))
+            fig.suptitle("Operational Performance and Period Details",
+                         fontsize=17, fontweight="bold", y=0.97)
+            width = 0.38
+            axes[0].bar([x - width / 2 for x in positions], tasks,
+                        width, label="Pending tasks")
+            axes[0].bar([x + width / 2 for x in positions], problems,
+                        width, label="Operational problems")
+            axes[0].set_title("Operational Indicators")
+            axes[0].set_xticks(positions, axis_labels, rotation=20, ha="right")
+            axes[0].legend()
+            axes[0].grid(axis="y", alpha=0.25)
+            axes[0].set_axisbelow(True)
+
+            axes[1].axis("off")
+            table_rows = []
+            for i in range(len(history)):
+                row = history[i]
+                table_rows.append([period_names[i][:16],
+                                   f"{row[0]:,}", f"{row[1]:,}",
+                                   f"{summary['profits'][i]:,}", str(row[2])])
+            # Avoid overflowing the page when many periods are registered.
+            if len(table_rows) > 12:
+                table_rows = table_rows[:12]
+                fig.text(0.09, 0.07,
+                         "Table displays the first 12 periods; "
+                         "charts include all.",
+                         fontsize=9)
+            table = axes[1].table(
+                cellText=table_rows,
+                colLabels=["Period", "Sales", "Expenses", "Profit", "Orders"],
+                loc="upper center", cellLoc="center")
+            table.auto_set_font_size(False)
+            table.set_fontsize(9)
+            table.scale(1, 1.5)
+            axes[1].set_title("Registered Periods", pad=14)
+            fig.text(0.09, 0.04,
+                     f"Pending tasks: {summary['tasks']}  |  "
+                     f"Operational problems: {summary['problems']}",
+                     fontsize=10)
+            fig.subplots_adjust(top=0.88, bottom=0.12, hspace=0.55,
+                                left=0.09, right=0.95)
+            pdf.savefig(fig)
+            plt.close(fig)
+    except OSError as error:
+        print("Could not save the PDF:", error)
+        return False
+
+    print("Financial report created:", filename)
+    return True
 
 
 def main():
-    filename = "business_historial.txt"
-    period_names, history = load_data(filename)
-
+    """Show a menu until the user chooses to exit."""
+    period_names, history = load_data(DATA_FILE)
     while True:
-        period = input("Period name: ").strip().title()
-        while period == "" or "|" in period or "\n" in period:
-            print("Enter a period name without the | symbol.")
-            period = input("Period name: ").strip().title()
+        print("\n= BUSINESS MANAGEMENT DASHBOARD =")
+        print("1. Register or update a period")
+        print("2. View business history")
+        print("3. Analyze financial results")
+        print("4. Generate PDF financial report")
+        print("5. Exit")
+        choice = input("Choose an option (1-5): ").strip()
 
-        Sales = read_number("sales: ")
-        Expenses = read_number("expenses: ")
-        number_of_orders = read_number("number_of_sales: ")
-        pending_tasks = read_number("pending_tasks: ")
-        operational_problems = read_number("operational_problems: ")
-
-        profit = Sales - Expenses
-        print("\nProfit:", profit)
-        print("Profit margin:", round(profit_margin(profit, Sales), 2), "%")
-        print("Average sales per order:", round(average_sales_per_order(Sales, number_of_orders), 2))
-        print(financial_status(Sales, Expenses))
-        print(operational_status(pending_tasks, operational_problems))
-
-        period_names.append(period)
-        row = [Sales, Expenses, number_of_orders, pending_tasks, operational_problems]
-        history.append(row)
-        save_data(period_names, history, filename)
-        print("Period saved in", filename)
-
-        again = input("Do you want to analyze another period? yes/no: ").strip().lower()
-        if again != "yes":
+        if choice == "1":
+            register_period(period_names, history, DATA_FILE)
+        elif choice == "2":
+            show_history(period_names, history)
+        elif choice == "3":
+            analyze_history(period_names, history)
+        elif choice == "4":
+            generate_report(period_names, history, REPORT_FILE)
+        elif choice == "5":
+            print("Goodbye!")
             break
-
-    show_history(period_names, history)
-    analyze_history(period_names, history)
+        else:
+            print("Invalid option. Enter a number from 1 to 5.")
 
 
 if __name__ == "__main__":
