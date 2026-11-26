@@ -51,9 +51,6 @@ The main programming language used in this project is Python. I used an external
 
 Future improvements for the dashboard could be to add more financial indicators. Another improvement could be to include a system for the storage and management of materials in a business. Also, adding colors to the different indicators would help users understand the results. For example, if the status is good, the color will be green; if it is pending, the color will be yellow; and if it is incomplete, the color will be red. In addition, it would be good to allow the user to export different types of reports.
 
-## Author
-
-**Juan José Puente Spíndola**
 
 This project was developed as part of my Python programming course.
 
