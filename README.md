@@ -1,93 +1,59 @@
-# Project Context
+# Business Management Dashboard
 
-My idea is to create a program for the management of restaurants and small businesses. What I am looking for is for them to be able to visualize their finances, progress, pending tasks, and problems in a simple way, similar to a dashboard. This beacuse I have some experience in Power Bi and i could notice the necessity of a screen with all the information in a simple way. 
+## Project Description
 
-I am interested in this project because I have noticed that in some businesses, important data can go unnoticed or is not reviewed with enough attention. This can cause problems to not be detected on time or opportunities to improve and become more efficient to be missed.
+My project is a Business Management Dashboard. It consists of a program that helps small businesses understand their financial status using graphs and numbers. The main objective is to make the information easy to understand and allow business owners and employees to make adjustments based on the results.
 
-The main idea is for the program to show the information in a visual and easy-to-understand way. Sometimes see a lot of numbers can confuse you, so as it is mention, the objective is to identify the the red numbers and tasks and gave them a solution quickly.
+The program can be used to analyze data from days, weeks, months, or years. This dashboard helps businesses make better and faster decisions.
 
-With this information, better decisions could be made based on data, mainly in areas such as sales, expenses, profits, pending tasks, and problems that may be affecting the business.
+## Project Objectives
 
-AI helped me improve my idea and algorithm. I explained my idea about a dashboard for restaurants. This program would allow the personnel to make correct decisions based on data. I read the information that the AI proposed to me and I considered it solid. It helped me give a structure to the idea.
+The objectives of this project are to organize financial numbers in an effective and easy way for business owners and employees. The second objective is to help improve the financial status of businesses that use the dashboard by providing information to make better decisions. Our third objective is to test the dashboard and, in the future, add new functions to create a more complete program.
 
-## Algorithm
 
-1. Start the program.
+## Features
 
-2. Display the main menu. Here we will use the function menu():
+1. Calculate the profit margin: The program calculates the profit margin based on sales and expenses.
 
-3. Ask the user what action they want to perform: Here the user will select what he wants to see
+2. Save data: The program saves the data that was introduced by the user.
 
-   * Register sales.
-   * Register expenses.
-   * Register number of orders.
-   * Register a pending task.
-   * Register an operational problem.
-   * View dashboard.
-   * Exit the program.
+3. Business history: The program is able to show and save a history of different periods, such as weeks, months, or years.
 
-4. If the user selects **Register sales**: Here will be the first input if the user selects Register sales.
+4. Generate PDF reports: The program creates a PDF document that displays graphs and a table with the values introduced.
 
-   * Ask for the sales amount.
-   * Validate that the value is positive.
-   * Save the information.
+5. Analyze financial results: The program can determine the best period and the worst period, each one with its corresponding profit, and also identify the periods with losses.
 
-5. If the user selects **Register expenses**: Here second input
+## How It Works
 
-   * Ask for the expense amount.
-   * Ask for the expense category.
-   * Validate the information.
-   * Save the expense.
+When the user runs the program, a menu with five options appears. The first one is "Register or update a period" (here the user can register a new period or update the numbers of a previous period). The second one is "View business history" (here the user can see the sales, expenses, orders, pending tasks, operational problems, profit, profit margin, financial situation, and operational status). The third one is "Analyze financial results" (here the program displays a summary of all the periods, including totals, averages, the best period, and the worst period). The fourth one is "Generate PDF financial report" (here the program generates a PDF with graphs and numbers from each period). The fifth one is "Exit" (here the user can exit the program).
 
-6. If the user selects **Register number of orders**: Here third input
+## Technologies Used
 
-   * Ask for the number of completed orders.
-   * Validate that the value is a positive integer.
-   * Save the information.
+The main programming language used in this project is Python. I used an external library called Matplotlib, which helped me represent the numbers provided by the user through graphs and allowed me to create the PDF report. I used file handling to save and recover information about the financial data. Also, I used lists and matrices to store and analyze the periods provided by the user. Moreover, I used functions that were very important for the mathematical calculations and for processing matrices and lists. Finally, I used loops and conditionals to go through the information and make decisions based on the results.
 
-7. If the user selects **Register a pending task**: Fourth input
+## How to Run
 
-   * Ask for a short description of the task.
-   * Ask for its priority.
-   * Save the task.
+1. Download the Python file `BusinessDashboard.py` from GitHub.
 
-8. If the user selects **Register an operational problem**: Fifth input
+2. Open the file in VS Code.
 
-   * Ask for a description of the problem.
-   * Ask for its level of importance.
-   * Save the problem.
+3. Install Matplotlib using the following command:
 
-9. If the user selects **View dashboard**: 
+   `python -m pip install matplotlib`
 
-   * Calculate total sales.
-   * Calculate total expenses.
-   * Calculate profit:
+4. Run the program using the following command:
 
-   **Profit = Total sales - Total expenses**
+   `python BusinessDashboard.py`
 
-   * Calculate profit margin:
+5. Select an option from the menu to start using the dashboard.
 
-   **Profit margin = Profit / Total sales × 100**
+## Future Improvements
 
-   * Calculate the average sale per order:
+Future improvements for the dashboard could be to add more financial indicators. Another improvement could be to include a system for the storage and management of materials in a business. Also, adding colors to the different indicators would help users understand the results. For example, if the status is good, the color will be green; if it is pending, the color will be yellow; and if it is incomplete, the color will be red. In addition, it would be good to allow the user to export different types of reports.
 
-   **Average sale per order = Total sales / Number of orders**
+## Author
 
-   * Count pending tasks.
-   * Count operational problems.
+**Juan José Puente Spíndola**
 
-10. Display the results in a simple dashboard. Here we will be the place where the user will see all the numbers but in a easy way.
-
-11. Show warnings when necessary: Maybe here I can put a condition of colors, the assigment of the color red is urgent attetion, for incomplete or in process tasks will be yellow, and complete and in order tasks will be green. Here we have some examples:
-
-* If expenses are greater than sales, show a financial warning.
-* If the profit margin is low, show a profitability warning.
-* If there are high-priority pending tasks, show an operational warning.
-* If there are important unresolved problems, highlight them.
-
-12. Return to the main menu.
-
-13. Repeat the process until the user selects **Exit**.
-
-14. End the program. 
+This project was developed as part of my Python programming course.
 
