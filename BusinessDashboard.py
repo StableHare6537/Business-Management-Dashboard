@@ -1,7 +1,12 @@
 """Business Management Dashboard - Final Delivery.
 
-Record business periods, save them in a text file, analyze results,
-and generate a PDF report with Matplotlib.
+Author: Juan José Puente Spíndola
+
+
+General description:
+Register financial and operational data for different business periods,
+store and recover the history in a text file, analyze results, and generate
+a financial PDF report with Matplotlib.
 """
 
 import os
@@ -56,7 +61,10 @@ def read_number(message):
 
 
 def save_data(period_names, history, filename):
-    """Write all periods and rows to the same text format as Delivery 4."""
+    """Input: period_names (list), history (2D list), filename (path).
+    Process: Overwrite the text file with pipe-separated records.
+    Output: Saved file on disk, no return value.
+    """
     with open(filename, "w", encoding="utf-8") as file:
         for i in range(len(history)):
             row = history[i]
@@ -67,7 +75,10 @@ def save_data(period_names, history, filename):
 
 
 def load_data(filename):
-    """Load existing periods and their numeric values from a text file."""
+    """Input: filename (path to a saved text file).
+    Process: Read and validate the name and five numeric fields per line.
+    Output: Tuple of period names and history matrix.
+    """
     period_names = []
     history = []
     try:
@@ -114,7 +125,10 @@ def show_history(period_names, history):
 
 
 def calculate_summary(period_names, history):
-    """Analyze the 2D matrix and return metrics for screen and PDF reports."""
+    """Input: period_names (list) and history (2D list).
+    Process: Accumulate totals, compute averages, and find best/worst periods.
+    Output: Dictionary of summary values, or None for empty history.
+    """
     if not history:
         return None
 
@@ -188,7 +202,10 @@ def analyze_history(period_names, history):
 
 
 def register_period(period_names, history, filename):
-    """Register a new period or update an existing one with confirmation."""
+    """Input: period_names, history, filename, and keyboard entries.
+    Process: Validate a period and numbers, update or append, then save.
+    Output: Modified history and text file, terminal confirmation.
+    """
     while True:
         period = input("Period name (example: January 2027): ").strip().title()
         if period and "|" not in period and "\n" not in period:
@@ -229,7 +246,10 @@ def register_period(period_names, history, filename):
 
 
 def generate_report(period_names, history, filename):
-    """Create a two-page PDF financial report with Matplotlib charts."""
+    """Input: period_names (list), history (2D list), filename (PDF path).
+    Process: Calculate metrics and creates charts/table using Matplotlib.
+    Output: Saved two-page PDF and True, or False on failure.
+    """
     summary = calculate_summary(period_names, history)
     if summary is None:
         print("Add at least one period before generating a report.")
