@@ -35,7 +35,7 @@ The main programming language used in this project is Python. I used an external
 
 1. Download the Python file `BusinessDashboard.py` from GitHub.
 
-2. Open the file in VS Code.
+2. Open the terminal (Command Prompt or PowerShell) and navigate to the folder where the Python file is saved using the cd command.
 
 3. Install Matplotlib using the following command:
 
