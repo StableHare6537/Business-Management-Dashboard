@@ -220,8 +220,7 @@ def register_period(period_names, history, filename):
         if decision != "yes":
             print("No changes were made.")
             return
-        # Older Delivery 4 data can already contain repeated names.
-        # Only update the first matching record; do not silently delete data.
+        
         if len(existing) > 1:
             print("Note: older history contains duplicate period names.")
             print("The first matching record will be updated.")
@@ -275,7 +274,7 @@ def generate_report(period_names, history, filename):
 
     try:
         with PdfPages(filename) as pdf:
-            # Page 1: financial summary and comparisons.
+            
             fig, axes = plt.subplots(2, 1, figsize=(11.7, 8.3))
             fig.suptitle("BUSINESS MANAGEMENT DASHBOARD\nFinancial Report",
                          fontsize=18, fontweight="bold", y=0.97)
@@ -339,7 +338,7 @@ def generate_report(period_names, history, filename):
                 table_rows.append([period_names[i][:16],
                                    f"{row[0]:,}", f"{row[1]:,}",
                                    f"{summary['profits'][i]:,}", str(row[2])])
-            # Avoid overflowing the page when many periods are registered.
+            
             if len(table_rows) > 12:
                 table_rows = table_rows[:12]
                 fig.text(0.09, 0.07,
